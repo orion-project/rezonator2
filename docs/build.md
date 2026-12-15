@@ -4,7 +4,7 @@
 
 ### Qt
 
-[Qt for Open Source](https://www.qt.io/download-open-source) must be installed. The target Qt version for all platforms is 5.15.2 currently. For Windows select the "MSVC 2019 64-bit" flavour. QtCreator is the default IDE used for the project.
+[Qt for Open Source](https://www.qt.io/download-open-source) must be installed. Used Qt version currently is 5.15.2 for Windows and Linux, and 6.9.3 for macOS. For Windows select the "MSVC 2019 64-bit" flavour. [Qt Creator](https://github.com/qt-creator/qt-creator) is the default IDE used for the project.
 
 ### Visual Studio
 
@@ -137,6 +137,31 @@ scripts\build_release.bat
 
 Ensure that Qt bin directory is in your `PATH` to make the above scripts working. On Windows you have to put MinGW `bin` directory `<qt-root>\<qt-version>\mingw*\bin` into the `PATH` too. The scripts do the full rebuild and it takes a while.
 -->
+
+## Release build
+
+**Configure**
+
+Don't forget to provide the actual Qt installation path in `CMAKE_PREFIX_PATH`, below are just examples.
+
+Also note that the `build0` directory name is used here instead of conventional `build`. This is because the `build` directory is used by Qt Creator by default. We put the release into a different directory just to keep things separated.
+
+```mash
+# Windows
+cmake -S . -B build0 -DCMAKE_TOOLCHAIN_FILE=%VCPKG_ROOT%/scripts/buildsystems/vcpkg.cmake -DCMAKE_PREFIX_PATH=c:\Qt\5.15.2\msvc2019_64\lib\cmake\Qt5
+
+# Linux
+cmake -S . -B build0 -DCMAKE_TOOLCHAIN_FILE=$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake -DCMAKE_PREFIX_PATH=$HOME/Qt/5.15.2/gcc/lib/cmake/Qt5
+
+# macOS
+cmake -S . -B build0 -DCMAKE_TOOLCHAIN_FILE=$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake -DCMAKE_PREFIX_PATH=$HOME/Qt/6.9.3/macos/lib/cmake/Qt6
+```
+
+**Build**
+
+```
+cmake --build build0 --config Release 
+```
 
 ## Source code documentation
 

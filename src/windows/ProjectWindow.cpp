@@ -181,7 +181,7 @@ void ProjectWindow::createActions()
     actnFuncMultirangeCaustic = A_(tr("Multirange Caustic..."), _calculations, SLOT(funcMultirangeCaustic()), ":/toolbar/func_multi_caustic");
     actnFuncMultibeamCaustic = A_(tr("Multibeam Caustic..."), _calculations, SLOT(funcMultibeamCaustic()), ":/toolbar/func_multi_beam_caustic");
     actnFuncBeamVariation = A_(tr("Beamsize Variation..."), _calculations, SLOT(funcBeamVariation()), ":/toolbar/func_beam_variation");
-    actnFuncBeamParamsAtElems = A_(tr("Beam Parameters at Elemens"), _calculations, SLOT(funcBeamParamsAtElems()), ":/toolbar/func_beamdata");
+    actnFuncBeamParamsAtElems = A_(tr("Beam Parameters at Elements"), _calculations, SLOT(funcBeamParamsAtElems()), ":/toolbar/func_beamdata");
     actnFuncGenericPlot = A_(tr("New Generic Plot Window"), this, SLOT(newGenericPlotWindow()), ":/toolbar/gauss_far_zone");
 #ifdef Z_USE_PYTHON
     actnFuncCustomCode = A_(tr("New Custom Script Window"), this, SLOT(newCustomCodeWindow()), ":/toolbar/python_framed");

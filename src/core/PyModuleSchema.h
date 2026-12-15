@@ -173,7 +173,7 @@ PyObject* elem(PyObject* Py_UNUSED(self), PyObject* arg)
     ::Element *elem = nullptr;
     if (PyLong_Check(arg)) {
         auto index = PyLong_AsLong(arg);
-        // For python code elemens are numbered 1-based
+        // For python code elements are numbered 1-based
         // as they are shown in the elements table
         elem = SCHEMA->element(index-1);
         CHECK_(elem, IndexError, "element not found")
@@ -218,7 +218,7 @@ PyObject* round_trip(PyObject *Py_UNUSED(self), PyObject *args, PyObject *kwargs
         return nullptr;
     }
     
-    // For python code elemens are numbered 1-based 
+    // For python code elements are numbered 1-based 
     // as they are shown in the elements table
     #define PARSE_ARG_REF \
         if (PyLong_Check(arg)) { \

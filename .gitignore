@@ -1,3 +1,4 @@
+~*
 libs/lua-*
 libs/*.tar.gz
 libs/build-*
@@ -19,7 +20,7 @@ bin/lib
 *.pyc
 *.pdb
 *.ilk
-build
+build*
 tmp
 out
 __pycache__
