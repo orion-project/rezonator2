@@ -8,7 +8,8 @@ SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 cd ${SCRIPT_DIR}/..
 
 
-HELP_TOOL=qcollectiongenerator
+#HELP_TOOL=qcollectiongenerator
+HELP_TOOL=qhelpgenerator
 ${HELP_TOOL} -v
 exit_if_fail
 
@@ -76,7 +77,7 @@ prepare_assistant() {
       echo "RUNPATH=${REZONATOR_RPATH}"
     fi
     if [[ -z "$REZONATOR_RPATH" ]]; then
-      echo "Can not extract RPATH from rezonator exe, unable to run Assistant" 
+      echo "Can not extract RPATH from rezonator exe, unable to run Assistant"
     else
       # sudo apt install patchelf
       # Even with `--force-rpath` it sets not `RPATH` but `RUNPATH`, but it's works anyway
@@ -95,8 +96,9 @@ run_assistant() {
 
 build_help_files
 
-prepare_assistant
-
-run_assistant
+if [ -z "${CI}" ]; then
+  prepare_assistant
+  run_assistant
+fi
 
 print_done

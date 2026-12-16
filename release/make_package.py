@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 import glob
+import platform
 from helpers import *
 from prepare_python import prepare_python_lib
 
@@ -163,11 +164,24 @@ def make_package_for_macos():
   remove_files_in_dir(image_exe + '/Contents/PlugIns/imageformats', [
     'libqico.dylib', 'libqtga.dylib', 'libqtiff.dylib', 'libqwbmp.dylib', 'libqwebp.dylib'])
 
+  # Required on Apple Silicon (arm64) otherwise macOS kills the process on launch, harmless on Intel (x86_64)
+  print_header('Ad-hoc sign application bundle...')
+  execute(f'codesign --force --deep --sign - {image_exe}')
+  execute(f'codesign --verify --deep --strict {image_exe}')
+
+  arch = platform.machine()
+
   print_header('Pack application bundle to dmg...')
   os.chdir('..')
   installer_img = 'installer.dmg'
   installer_volume = f'/Volumes/{PROJECT_NAME}'
   if not os.path.isfile(installer_img):
+    if os.environ.get('CI'):
+      # TODO: Use a reproducible tool (create-dmg or appdmg) in CI to generate the background and /Applications symlink
+      print('CI detected: creating compressed DMG directly...')
+      execute(f'hdiutil create -volname {PROJECT_NAME} -srcfolder {REDIST_DIR}/image -ov -format UDZO {package_name}-{arch}.dmg')
+      return
+
     print('Installer image does not exist, creating...')
     # Can't use package_name as volname because then it needs to be recreated and adjusted every release
     execute(f'hdiutil create {installer_img} -size 400m -format UDRW -ov -volname {PROJECT_NAME} -fs HFS+ -srcfolder {REDIST_DIR}/image')
@@ -193,7 +207,7 @@ def make_package_for_macos():
   execute('sleep 1')
 
   print('Compressing...')
-  execute(f'hdiutil convert {installer_img} -ov -format UDZO -o {package_name}.dmg')
+  execute(f'hdiutil convert {installer_img} -ov -format UDZO -o {package_name}-{arch}.dmg')
 
 ########################################################################
 

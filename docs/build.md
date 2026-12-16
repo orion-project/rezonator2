@@ -146,15 +146,15 @@ Don't forget to provide the actual Qt installation path in `CMAKE_PREFIX_PATH`, 
 
 Also note that the `build0` directory name is used here instead of conventional `build`. This is because the `build` directory is used by Qt Creator by default. We put the release into a different directory just to keep things separated.
 
-```mash
+```bash
 # Windows
-cmake -S . -B build0 -DCMAKE_TOOLCHAIN_FILE=%VCPKG_ROOT%/scripts/buildsystems/vcpkg.cmake -DCMAKE_PREFIX_PATH=c:\Qt\5.15.2\msvc2019_64\lib\cmake\Qt5
+cmake -S . -B build0 -DCMAKE_TOOLCHAIN_FILE=%VCPKG_ROOT%/scripts/buildsystems/vcpkg.cmake -DCMAKE_PREFIX_PATH=c:\Qt\5.15.2\msvc2019_64
 
 # Linux
-cmake -S . -B build0 -DCMAKE_TOOLCHAIN_FILE=$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake -DCMAKE_PREFIX_PATH=$HOME/Qt/5.15.2/gcc/lib/cmake/Qt5
+cmake -S . -B build0 -DCMAKE_TOOLCHAIN_FILE=$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake -DCMAKE_PREFIX_PATH=$HOME/Qt/5.15.2/gcc_64
 
 # macOS
-cmake -S . -B build0 -DCMAKE_TOOLCHAIN_FILE=$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake -DCMAKE_PREFIX_PATH=$HOME/Qt/6.9.3/macos/lib/cmake/Qt6
+cmake -S . -B build0 -DCMAKE_TOOLCHAIN_FILE=$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake -DCMAKE_PREFIX_PATH=$HOME/Qt/6.9.3/macos
 ```
 
 **Build**

@@ -1,0 +1,81 @@
+name: Build macOS Apple Silicon DMG
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Optional GitHub Release tag (e.g. v2.4.0) to attach DMG to. Leave empty for a test build.'
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: write # Needed to attach DMG to a GitHub Release when release_tag is provided
+
+jobs:
+  build-arm64:
+    runs-on: macos-14
+
+    steps:
+      - name: Checkout repository with submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install Qt 6.9.3
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.9.3'
+          host: 'mac'
+          target: 'desktop'
+          arch: 'clang_64'
+
+      - name: Add Qt tools and libexec to PATH
+        run: |
+          echo "$Qt6_DIR/bin" >> $GITHUB_PATH
+          echo "$Qt6_DIR/libexec" >> $GITHUB_PATH
+
+      - name: Install Sphinx for help generation
+        run: |
+          python3 -m pip install --upgrade pip sphinx
+
+      - name: Setup vcpkg
+        uses: lukka/run-vcpkg@v11
+        with:
+          vcpkgGitCommitId: '41b97d988ecdee7b2d8fd62feb7cc7fd1308fd86'
+          runVcpkgInstall: false
+
+      - name: Configure & Build Release
+        run: |
+          cmake -S . -B build \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_TOOLCHAIN_FILE="$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" \
+            -DVCPKG_TARGET_TRIPLET=arm64-osx \
+            -DVCPKG_INSTALLED_DIR="$GITHUB_WORKSPACE/vcpkg_installed" \
+            -DCMAKE_PREFIX_PATH="$Qt6_DIR"
+          cmake --build build --config Release --parallel
+
+      - name: Build Help
+        env:
+          CI: 'true'
+        run: |
+          bash help/make.sh
+
+      - name: Package DMG
+        env:
+          CI: 'true'
+        run: |
+          python3 release/make_package.py
+
+      - name: Upload DMG as Workflow Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: rezonator-macos-arm64
+          path: out/*.dmg
+
+      - name: Attach DMG to GitHub Release (if release_tag is set)
+        if: ${{ github.event.inputs.release_tag != '' }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.inputs.release_tag }}
+          files: out/*.dmg

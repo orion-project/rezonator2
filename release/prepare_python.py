@@ -1,4 +1,5 @@
 import os
+import platform
 
 from helpers import *
 
@@ -123,8 +124,9 @@ def prepare_python_lib(bin_dir):
         lib_dir = 'lib/python3.12'
         src_dir = 'vcpkg_installed/x64-linux/lib/python3.12'
     elif IS_MACOS:
+        arch = 'arm64' if platform.machine() == 'arm64' else 'x64'
         lib_dir = 'rezonator.app/Contents/MacOS/lib/python3.12'
-        src_dir = 'vcpkg_installed/x64-osx/lib/python3.12'
+        src_dir = f'vcpkg_installed/{arch}-osx/lib/python3.12'
     else:
         raise NotImplementedError('OS is not supported')
     bin_dir = os.path.abspath(bin_dir)
