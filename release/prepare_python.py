@@ -125,7 +125,11 @@ def prepare_python_lib(bin_dir):
         src_dir = 'vcpkg_installed/x64-linux/lib/python3.12'
     elif IS_MACOS:
         arch = 'arm64' if platform.machine() == 'arm64' else 'x64'
-        lib_dir = 'rezonator.app/Contents/MacOS/lib/python3.12'
+        #lib_dir = 'rezonator.app/Contents/MacOS/lib/python3.12'
+        # The codesign tool fails if the python3.12 dir in MacOS because of dot in its name.
+        # We can't remove the dot because Python looks for exactly that name inside PYTHONHOME
+        # but we can move it into Resources (codesign ignores this dir) and adjust PYTHONHOME.
+        lib_dir = 'rezonator.app/Contents/Resources/lib/python3.12'
         src_dir = f'vcpkg_installed/{arch}-osx/lib/python3.12'
     else:
         raise NotImplementedError('OS is not supported')

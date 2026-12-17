@@ -35,10 +35,17 @@ if [[ -z ${QMAKE_VER} ]]; then
   if [ ${IS_LINUX} ]; then
     echo -e "${COLOR_BOLD}export PATH=/home/user/Qt/5.15.2/gcc_64/bin:\$PATH${COLOR_RESET}"
   else
-    #echo -e "${COLOR_BOLD}export PATH=/Users/user/Qt/5.15.2/clang_64/bin:\$PATH${COLOR_RESET}"
+    echo -e "${COLOR_BOLD}export PATH=/Users/user/Qt/5.15.2/clang_64/bin:\$PATH${COLOR_RESET}"
+
+    # TODO: Fix help files generation or get rid of Assistant
+    # Assistant from Qt 6.9.3 is unable to open QCH-file created by qhelpgenerator from Qt 6.9.3 (!)
+    # so we still use Qt 5.15.2 for preparing help files locally.
+    # But CI has only one Qt installation and it would produce an invalid help file.
+    # So CI uses prebuilt commited QCH and QHC files from the `/help` directory.
+
     # Since 2.2.0 we use Qt 6.9.3 and there qhelpgenerator is in different path than Assistant
-    echo -e "${COLOR_BOLD}export PATH=/Users/user/Qt/6.9.3/macos/bin:\$PATH${COLOR_RESET}"
-    echo -e "${COLOR_BOLD}export PATH=/Users/user/Qt/6.9.3/macos/libexec:\$PATH${COLOR_RESET}"
+    #echo -e "${COLOR_BOLD}export PATH=/Users/user/Qt/6.9.3/macos/bin:\$PATH${COLOR_RESET}"
+    #echo -e "${COLOR_BOLD}export PATH=/Users/user/Qt/6.9.3/macos/libexec:\$PATH${COLOR_RESET}"
   fi
   echo "and run this script again."
   echo

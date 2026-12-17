@@ -166,6 +166,14 @@ def make_package_for_macos():
 
   # Required on Apple Silicon (arm64) otherwise macOS kills the process on launch, harmless on Intel (x86_64)
   print_header('Ad-hoc sign application bundle...')
+  for root, dirs, files in os.walk(image_exe + '/Contents/Resources/lib/python3.12'):
+    for filename in files:
+      if filename.endswith(('.so', '.dylib')):
+        filepath = os.path.join(root, filename)
+        print(f'Signing {filepath}')
+        execute(f'codesign --force --sign - {filepath}')
+        execute(f'codesign --verify --strict {filepath}')
+  print(f'Signing {image_exe}')
   execute(f'codesign --force --deep --sign - {image_exe}')
   execute(f'codesign --verify --deep --strict {image_exe}')
 

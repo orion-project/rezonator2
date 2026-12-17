@@ -36,6 +36,11 @@ build_help_files() {
   print_header "Copy built help files to bin dir..."
   cp ${TARGET_DIR}/rezonator.qch ${BIN_DIR}
   cp ${TARGET_DIR}/rezonator.qhc ${BIN_DIR}
+
+  # Copy generated files back to the source directory
+  # This is for CI, see comment in .github/workflows/build-macos-arm64.yml
+  cp ${TARGET_DIR}/rezonator.qch ${SOURCE_DIR}
+  cp ${TARGET_DIR}/rezonator.qhc ${SOURCE_DIR}
   exit_if_fail
 }
 

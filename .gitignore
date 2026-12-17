@@ -40,3 +40,4 @@ __pycache__
 .qtc_clangd
 .qmake.stash
 .DS_Store
+CMakeLists.txt.user
