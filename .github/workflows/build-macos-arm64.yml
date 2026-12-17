@@ -35,15 +35,15 @@ jobs:
           echo "$Qt6_DIR/bin" >> $GITHUB_PATH
           echo "$Qt6_DIR/libexec" >> $GITHUB_PATH
 
-      - name: Install Sphinx for help generation
-        run: |
-          python3 -m pip install --upgrade pip sphinx
-
       - name: Setup vcpkg
         uses: lukka/run-vcpkg@v11
         with:
           vcpkgGitCommitId: '41b97d988ecdee7b2d8fd62feb7cc7fd1308fd86'
           runVcpkgInstall: false
+
+      - name: Prepare build evironment
+        run: |
+          brew install autoconf automake autoconf-archive
 
       - name: Configure & Build Release
         run: |
@@ -64,9 +64,11 @@ jobs:
         env:
           CI: 'true'
         run: |
+          python3 -m pip install --upgrade pip sphinx
           cp help/rezonator.qch bin/rezonator.app/Contents/MacOS
           cp help/rezonator.qhc bin/rezonator.app/Contents/MacOS
         #run: |
+        #  python3 -m pip install --upgrade pip sphinx
         #  bash help/make.sh
 
       - name: Package DMG
