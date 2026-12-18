@@ -55,19 +55,11 @@ jobs:
             -DCMAKE_PREFIX_PATH="$Qt6_DIR"
           cmake --build build --config Release --parallel
 
-      # TODO: Fix help files generation or get rid of Assistant
-      # Assistant from Qt 6.9.3 is unable to open QCH-file created by qhelpgenerator from Qt 6.9.3 (!)
-      # so we still use Qt 5.15.2 for preparing help files locally.
-      # But CI has only one Qt installation and it would produce an invalid help file.
-      # So CI uses prebuilt commited QCH and QHC files from the `/help` directory.
       - name: Build Help
         env:
           CI: 'true'
         run: |
-          cp help/rezonator.qch bin/rezonator.app/Contents/MacOS
-          cp help/rezonator.qhc bin/rezonator.app/Contents/MacOS
-        #run: |
-        #  bash help/make.sh
+          bash help/make.sh
 
       - name: Package DMG
         env:

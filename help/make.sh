@@ -1,21 +1,54 @@
 #! /bin/bash
 
-echo "Build application manual."
-
+echo "Build application help files"
 
 SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
-. ${SCRIPT_DIR}/helpers.sh
 cd ${SCRIPT_DIR}/..
+source helpers.sh
+
+print_header "Check platform..."
+if [ "$(uname)" == "Darwin" ]; then IS_MACOS=1 ; else IS_LINUX=1 ; fi
+if [ ${IS_LINUX} ]; then echo "Platform is Linux" ; fi
+if [ ${IS_MACOS} ]; then echo "Platform is MacOS" ; fi
 
 
-#HELP_TOOL=qcollectiongenerator
+print_header "Check if Qt is in PATH..."
+QMAKE_VER="$(qmake -v)"
+if [[ -z ${QMAKE_VER} ]]; then
+  echo
+  echo -e "${COLOR_FAIL}ERROR: Qt is not found in PATH.${COLOR_RESET}"
+  echo "Find Qt installation and update your PATH like:"
+  if [ ${IS_LINUX} ]; then
+    echo -e "${COLOR_BOLD}export PATH=/home/user/Qt/5.15.2/gcc_64/bin:\$PATH${COLOR_RESET}"
+  else
+    echo -e "${COLOR_BOLD}export PATH=/Users/user/Qt/5.15.2/clang_64/bin:\$PATH${COLOR_RESET}"
+
+    # TODO: Fix help files generation or get rid of Assistant
+    # Assistant from Qt 6.9.3 is unable to open QCH-file created by qhelpgenerator from Qt 6.9.3 (!)
+    # so we still use Qt 5.15.2 for preparing help files locally.
+    # But CI has only one Qt installation and it would produce an invalid help file.
+    # So CI uses prebuilt commited QCH and QHC files from the `/help` directory.
+
+    # Since 2.2.0 we use Qt 6.9.3 and there qhelpgenerator is in different path than Assistant
+    #echo -e "${COLOR_BOLD}export PATH=/Users/user/Qt/6.9.3/macos/bin:\$PATH${COLOR_RESET}"
+    #echo -e "${COLOR_BOLD}export PATH=/Users/user/Qt/6.9.3/macos/libexec:\$PATH${COLOR_RESET}"
+  fi
+  echo "and run this script again."
+  echo
+  exit
+fi
+
+set -e
+
+QMAKE_DIR="$(dirname $(which qmake))"
+echo "${QMAKE_VER}"
+echo "QMake dir: ${QMAKE_DIR}"
+
 HELP_TOOL=qhelpgenerator
 ${HELP_TOOL} -v
-exit_if_fail
 
 SOURCE_DIR=./help
 TARGET_DIR=./out/help
-
 if [ ${IS_MACOS} ]; then
   BIN_DIR=./bin/rezonator.app/Contents/MacOS
 else
@@ -26,22 +59,14 @@ fi
 build_help_files() {
   print_header "Building html files..."
   python3 -m sphinx -b qthelp ${SOURCE_DIR} ${TARGET_DIR}
-  exit_if_fail
 
   print_header "Building qt-help files..."
   cp ${SOURCE_DIR}/rezonator.qhcp ${TARGET_DIR}
   ${HELP_TOOL} ${TARGET_DIR}/rezonator.qhcp
-  exit_if_fail
 
   print_header "Copy built help files to bin dir..."
   cp ${TARGET_DIR}/rezonator.qch ${BIN_DIR}
   cp ${TARGET_DIR}/rezonator.qhc ${BIN_DIR}
-
-  # Copy generated files back to the source directory
-  # This is for CI, see comment in .github/workflows/build-macos-arm64.yml
-  cp ${TARGET_DIR}/rezonator.qch ${SOURCE_DIR}
-  cp ${TARGET_DIR}/rezonator.qhc ${SOURCE_DIR}
-  exit_if_fail
 }
 
 
@@ -89,7 +114,6 @@ prepare_assistant() {
       patchelf --force-rpath --set-rpath "${REZONATOR_RPATH}" ${ASSISTANT_TARGET}
     fi
   fi
-  exit_if_fail
 }
 
 
