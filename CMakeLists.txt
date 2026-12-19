@@ -46,8 +46,8 @@ if(MSVC)
     add_compile_options(/wd4043)  # Disable STL4043 warning about stdext::checked_array_iterator
 endif()
 
-find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Help PrintSupport Svg Widgets)
-find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Help PrintSupport Svg Widgets)
+find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Help Network PrintSupport Svg Widgets)
+find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Help Network PrintSupport Svg Widgets)
 
 # Add Python
 set(Python3_FIND_REGISTRY NEVER)
@@ -291,8 +291,13 @@ else()
 endif()
 
 # Add Lua library
-find_package(Lua REQUIRED)
-target_include_directories(${PROJECT_NAME} PRIVATE ${LUA_INCLUDE_DIR})
+if(APPLE)
+    file(READ "libs/lua_version.txt" LUA_VER)
+    add_subdirectory(libs/lua-${LUA_VER})
+else()
+    find_package(Lua REQUIRED)
+    target_include_directories(${PROJECT_NAME} PRIVATE ${LUA_INCLUDE_DIR})
+endif()
 
 target_link_libraries(${PROJECT_NAME} PRIVATE
     orion
