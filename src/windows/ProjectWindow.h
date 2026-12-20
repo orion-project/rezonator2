@@ -2,8 +2,9 @@
 #define PROJECT_WINDOW_H
 
 #include "SchemaWindows.h"
-#include "../app/MessageBus.h"
 #include "../core/Schema.h"
+
+#include "tools/OriMessageBus.h"
 
 #include <QMainWindow>
 
@@ -29,7 +30,7 @@ namespace Ori {
 
 class ProjectWindow : public QMainWindow,
                       public SchemaToolWindow,
-                      public IMessageBusListener
+                      public Ori::IMessageBusListener
 {
     Q_OBJECT
 
@@ -58,7 +59,7 @@ public:
     void settingsChanged() override;
 
     // inherited from IMessageBusListener
-    void messageBusEvent(MessageBusEvent event, const QMap<QString, QVariant>& params) override;
+    void messageBusEvent(int event, const QMap<QString, QVariant>& params) override;
 
     ProjectOperations* operations() { return _operations; }
 
@@ -143,7 +144,7 @@ private slots:
     void showHelp();
     void showLensmaker();
     void showIris();
-    void newCustomCodeWindow();
+    void newCustomCodeWindow(const QString& code = {});
     void newGenericPlotWindow();
 
     void flipSchema();

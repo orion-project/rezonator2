@@ -1,18 +1,20 @@
 #include "CustomFuncsWindow.h"
 
-#include "../app/AppSettings.h"
-#include "../app/Appearance.h"
-#include "../app/CustomFuncsLib.h"
-#include "../app/HelpSystem.h"
-#include "../app/PersistentState.h"
-#include "../core/Schema.h"
-#include "../math/CustomFuncUtils.h"
-#include "../widgets/Widgets.h"
+#include "app/AppSettings.h"
+#include "app/Appearance.h"
+#include "app/CustomFuncsLib.h"
+#include "app/HelpSystem.h"
+#include "app/MessageBusEvents.h"
+#include "app/PersistentState.h"
+#include "core/Schema.h"
+#include "math/CustomFuncUtils.h"
+#include "widgets/Widgets.h"
 
 #include "helpers/OriDialogs.h"
 #include "helpers/OriLayouts.h"
 #include "helpers/OriWidgets.h"
 #include "helpers/OriWindows.h"
+#include "tools/OriMessageBus.h"
 #include "widgets/OriCodeEditor.h"
 #include "widgets/OriPopupMessage.h"
 
@@ -387,7 +389,25 @@ void CustomFuncsWindow::actionDelete()
 
 void CustomFuncsWindow::actionApply()
 {
-    // TODO
+    if (!_fileList->currentItem())
+        return;
+        
+    QString code = _editor->toPlainText().trimmed();
+    if (code.isEmpty())
+        return;
+
+    QString kind;
+    if (hasFuncDef(code, CustomFuncUtils::funcNameColumns()))
+        kind = CustomFuncUtils::funcKindTable();
+    else if (hasFuncDef(code, CustomFuncUtils::funcNameFigure()))
+        kind = CustomFuncUtils::funcKindPlot();
+    else
+        kind = CustomFuncUtils::funcKindScript();
+
+    Ori::MessageBus::instance().send(MBE_CUSTOM_LIB_APPLY_FUNC, {
+        { "code", code },
+        { "kind", kind }
+    });
 }
 
 void CustomFuncsWindow::actionSave()

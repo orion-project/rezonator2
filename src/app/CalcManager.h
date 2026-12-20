@@ -33,17 +33,17 @@ public slots:
     void funcShowAllMatrices();
     void funcBeamVariation();
     void funcBeamParamsAtElems();
-    void funcCustomTable();
-    void funcCustomPlot();
+    void funcCustomTable(const QString& code = QString());
+    void funcCustomPlot(const QString& code = QString());
 
 private:
     QWidget* _parent;
     Schema* _schema;
 
     void showInfoFunc(InfoFunction* func);
-    template <class TWindow> void showPlotFunc();
-    template <class TWindow> void showPlotFuncV2();
-    template <class TFunction> void showTableFunc();
+    template <class TFunction> void showPlotFunc();
+    template <class TFunction> void showPlotFuncV2(std::function<void(TFunction*)> initFunction = {});
+    template <class TFunction> void showTableFunc(std::function<void(TFunction*)> initFunction = {});
 };
 
 #endif // CALC_MANAGER_H

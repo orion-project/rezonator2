@@ -1,11 +1,12 @@
 #include "CustomTableFuncWindow.h"
 
-#include "CustomTableCodeWindow.h"
-#include "../app/MessageBus.h"
-#include "../core/CodeUtils.h"
+#include "app/MessageBusEvents.h"
+#include "core/CodeUtils.h"
+#include "funcs/CustomTableCodeWindow.h"
 
 #include "helpers/OriDialogs.h"
 #include "helpers/OriWidgets.h"
+#include "tools/OriMessageBus.h"
 
 #include <QCloseEvent>
 #include <QJsonObject>
@@ -42,7 +43,10 @@ void CustomTableFuncWindow::closeEvent(QCloseEvent* ce)
 
 bool CustomTableFuncWindow::configureInternal(const TableFunction::Params& params)
 {
-    function()->setCode(CodeUtils::loadCodeTemplate("func_table"));
+    // The code is already provided
+    // when the function is created from Custom library
+    if (function()->code().isEmpty())
+        function()->setCode(CodeUtils::loadCodeTemplate("func_table"));
 
     return TableFuncWindow::configureInternal(params);
 }
@@ -95,5 +99,5 @@ void CustomTableFuncWindow::showCode()
         _codeWindow->setWindowTitle(windowTitle());
         connect(_codeWindow, &CodeEditorWindow::closing, this, [this]{ update(); });
     }
-    MessageBus::instance().send(MBE_MDI_CHILD_REQUESTED, {{ "wnd", QVariant::fromValue(_codeWindow.data()) }});
+    Ori::MessageBus::instance().send(MBE_MDI_CHILD_REQUESTED, {{ "wnd", QVariant::fromValue(_codeWindow.data()) }});
 }

@@ -118,14 +118,22 @@ void CalcManager::funcBeamParamsAtElems()
     showTableFunc<BeamParamsAtElemsFunction>();
 }
 
-void CalcManager::funcCustomTable()
+void CalcManager::funcCustomTable(const QString& code)
 {
-    showTableFunc<CustomTableFunction>();
+    std::function<void(CustomTableFunction*)> initFunc;
+    if (!code.isEmpty())
+        initFunc = [code](CustomTableFunction* func){ func->setCode(code); };
+
+    showTableFunc<CustomTableFunction>(initFunc);
 }
 
-void CalcManager::funcCustomPlot()
+void CalcManager::funcCustomPlot(const QString &code)
 {
-    showPlotFuncV2<CustomPlotFunction>();
+    std::function<void(CustomPlotFunction*)> initFunc;
+    if (!code.isEmpty())
+        initFunc = [code](CustomPlotFunction* func){ func->setCode(code); };
+
+    showPlotFuncV2<CustomPlotFunction>(initFunc);
 }
 
 void CalcManager::funcShowMatrices()
@@ -185,7 +193,7 @@ template <class TFunction> void CalcManager::showPlotFunc()
     plotWnd->update();
 }
 
-template <class TFunction> void CalcManager::showPlotFuncV2()
+template <class TFunction> void CalcManager::showPlotFuncV2(std::function<void(TFunction*)> initFunction)
 {
     RETURN_IF_SCHEMA_EMPTY
 
@@ -203,6 +211,19 @@ template <class TFunction> void CalcManager::showPlotFuncV2()
         return;
     }
     
+    if (initFunction)
+    {
+        auto func = dynamic_cast<TFunction*>(plotWnd->function());
+        if (!func)
+        {
+            qWarning() << "Bad function class in function window" << TFunction::_alias_();
+            delete wnd;
+            return;
+        }
+        
+        initFunction(func);
+    }
+    
     if (!plotWnd->configure())
     {
         delete wnd;
@@ -215,7 +236,7 @@ template <class TFunction> void CalcManager::showPlotFuncV2()
     plotWnd->update();
 }
 
-template <class TFunction> void CalcManager::showTableFunc()
+template <class TFunction> void CalcManager::showTableFunc(std::function<void(TFunction*)> initFunction)
 {
     RETURN_IF_SCHEMA_EMPTY
 
@@ -226,12 +247,32 @@ template <class TFunction> void CalcManager::showTableFunc()
     if (!wnd) return;
 
     auto tableWnd = dynamic_cast<TableFuncWindow*>(wnd);
+    if (!tableWnd)
+    {
+        qWarning() << "Bad window class for function" << TFunction::_alias_();
+        delete wnd;
+        return;
+    }
+
+    if (initFunction)
+    {
+        auto func = dynamic_cast<TFunction*>(tableWnd->function());
+        if (!func)
+        {
+            qWarning() << "Bad function class in function window" << TFunction::_alias_();
+            delete wnd;
+            return;
+        }
+        
+        initFunction(func);
+    }
+
     if (!tableWnd->configure())
     {
         delete wnd;
         return;
     }
-
+    
     WindowsManager::instance().show(wnd);
     tableWnd->update();
 }

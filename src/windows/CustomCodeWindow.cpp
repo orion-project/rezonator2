@@ -16,7 +16,7 @@ namespace CustomCodeWindowStorable
 {
     SchemaWindow* createWindow(Schema* schema)
     {
-        return CustomCodeWindow::create(schema);
+        return CustomCodeWindow::create(schema, {}, {});
     }
 } // namespace CustomCodeWindowStorable
 
@@ -26,11 +26,13 @@ static int __funcCount = 0;
 //                              CustomCodeWindow
 //------------------------------------------------------------------------------
 
-CustomCodeWindow* CustomCodeWindow::create(Schema* owner, const QString &codeTemplate)
+CustomCodeWindow* CustomCodeWindow::create(Schema* owner, const QString& code, const QString& codeTemplate)
 {
     auto w = new CustomCodeWindow(owner);
 
-    if (!codeTemplate.isEmpty())
+    if (!code.isEmpty())
+        w->_editor->setCode(code);
+    else if (!codeTemplate.isEmpty())
         w->_editor->setCode(CodeUtils::loadCodeTemplate(codeTemplate));
         
     return w;

@@ -146,6 +146,8 @@ QString put(const QString &code, const QString &targetPath)
         return {};
     }
     
+    bool showPrompt = true;
+    
     QString savePath, removePath;
     QString existingPath = findExistingFile(displayName);
     if (existingPath.isEmpty())
@@ -162,6 +164,16 @@ QString put(const QString &code, const QString &targetPath)
     {
         savePath = existingPath;
         removePath = targetPath;
+        showPrompt = false;
+    }
+    else
+        return {};
+    
+    if (showPrompt)
+    {
+        if (!Ori::Dlg::ok(QObject::tr(
+            "Function <b>%1</b> is about to be saved to the custom library").arg(displayName)))
+            return {};
     }
     
     if (!savePath.isEmpty() && saveCode(code, savePath))

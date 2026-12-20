@@ -69,7 +69,7 @@ set(PROJECT_SOURCES
     src/app/CustomElemsManager.h src/app/CustomElemsManager.cpp
     src/app/CustomFuncsLib.h src/app/CustomFuncsLib.cpp
     src/app/HelpSystem.h src/app/HelpSystem.cpp
-    src/app/MessageBus.h src/app/MessageBus.cpp
+    src/app/MessageBusEvents.h
     src/app/PersistentState.h src/app/PersistentState.cpp
     src/app/ProjectOperations.h src/app/ProjectOperations.cpp
     src/core/Beam.h src/core/Beam.cpp

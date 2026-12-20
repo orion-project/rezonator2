@@ -23,7 +23,7 @@ class CustomCodeWindow : public CodeEditorWindow, public ISchemaWindowStorable
     Q_OBJECT
 
 public:
-    static CustomCodeWindow* create(Schema*, const QString &codeTemplate = {});
+    static CustomCodeWindow* create(Schema*, const QString& code, const QString& codeTemplate);
 
     // inherits from BasicMdiChild
     QString helpTopic() const override;

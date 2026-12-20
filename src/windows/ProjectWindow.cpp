@@ -3,9 +3,11 @@
 #include "../app/Appearance.h"
 #include "../app/CalcManager.h"
 #include "../app/HelpSystem.h"
+#include "../app/MessageBusEvents.h"
 #include "../app/ProjectOperations.h"
 #include "../app/PersistentState.h"
 #include "../core/Format.h"
+#include "../math/CustomFuncUtils.h"
 #include "../math/RoundTripCalculator.h"
 #include "../tools/CalculatorWindow.h"
 #include "../tools/GaussCalculatorWindow.h"
@@ -119,7 +121,7 @@ ProjectWindow::ProjectWindow(Schema* aSchema) : QMainWindow(), SchemaToolWindow(
 
     Ori::Gui::PopupMessage::setTarget(this);
 
-    MessageBus::instance().registerListener(this);
+    Ori::MessageBus::instance().registerListener(this);
 
     PersistentState::restoreWindowGeometry("main", this, {1024, 768});
     
@@ -280,7 +282,7 @@ void ProjectWindow::createToolBars()
         actnFuncStabMap, actnFuncStabMap2d, actnFuncBeamVariation, nullptr,
         actnFuncCaustic, actnFuncMultirangeCaustic, actnFuncMultibeamCaustic, actnFuncBeamParamsAtElems, nullptr,
         actnFuncRepRate, nullptr, actnWndParams, actnWndPumps, actnWndMemos, nullptr, actnToolAdjust, nullptr,
-        actnToolsGaussCalc, actnToolsCalc, actnToolGrinLens, //actnToolIris
+        actnToolsGaussCalc, actnToolsCalc, actnToolGrinLens, actnToolsCustomFuncs, //actnToolIris
     }, true));
 
     _mdiToolbar = new Ori::Widgets::MdiToolBar(tr("Windows"), _mdiArea);
@@ -598,9 +600,9 @@ void ProjectWindow::showMemosWindow()
     _mdiArea->appendChild(MemoWindow::create(schema()));
 }
 
-void ProjectWindow::newCustomCodeWindow()
+void ProjectWindow::newCustomCodeWindow(const QString& code)
 {
-    _mdiArea->appendChild(CustomCodeWindow::create(schema(), "func_generic"));
+    _mdiArea->appendChild(CustomCodeWindow::create(schema(), code, "func_generic"));
     schema()->markModified("Custom code added");
 }
 
@@ -679,7 +681,7 @@ void ProjectWindow::shortcutEnterActivated()
         shortcutListener->shortcutEnterPressed();
 }
 
-void ProjectWindow::messageBusEvent(MessageBusEvent event, const QMap<QString, QVariant> &params)
+void ProjectWindow::messageBusEvent(int event, const QMap<QString, QVariant> &params)
 {
     Q_UNUSED(params)
     switch (event) {
@@ -696,7 +698,19 @@ void ProjectWindow::messageBusEvent(MessageBusEvent event, const QMap<QString, Q
             else
                 _mdiArea->appendChild(wnd);
         }
-        break;    
+        break;
+    case MBE_CUSTOM_LIB_APPLY_FUNC:
+        QString kind = params.value("kind").toString();
+        QString code = params.value("code").toString();
+        if (kind == CustomFuncUtils::funcKindTable())
+            _calculations->funcCustomTable(code);
+        else if (kind == CustomFuncUtils::funcKindPlot())
+            _calculations->funcCustomPlot(code);
+        else if (kind == CustomFuncUtils::funcKindScript())
+            newCustomCodeWindow(code);
+        else
+            qWarning() << "Unknown custom function kind" << kind;
+        break;
     }
 }
 

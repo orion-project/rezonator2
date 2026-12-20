@@ -1,9 +1,10 @@
 #include "MemoWindow.h"
 
-#include "../app/MessageBus.h"
+#include "app/MessageBusEvents.h"
 
 #include "helpers/OriDialogs.h"
 #include "helpers/OriWidgets.h"
+#include "tools/OriMessageBus.h"
 #include "widgets/OriPopupMessage.h"
 
 #include <QAction>
@@ -514,7 +515,7 @@ void MemoWindow::closeEvent(class QCloseEvent* e)
     {
         delete schema()->memo;
         schema()->memo = nullptr;
-        MessageBus::instance().send(MBE_MEMO_REMOVED, {});
+        Ori::MessageBus::instance().send(MBE_MEMO_REMOVED, {});
     }
     else
         saveMemo();
@@ -771,7 +772,7 @@ void MemoWindow::markModified(bool m)
     if (m && !_isLoading)
     {
         schema()->events().raise(SchemaEvents::Changed, "memo modified");
-        MessageBus::instance().send(MBE_MEMO_ADDED, {});
+        Ori::MessageBus::instance().send(MBE_MEMO_ADDED, {});
     }
 }
 

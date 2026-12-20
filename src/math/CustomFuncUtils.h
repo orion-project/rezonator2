@@ -15,6 +15,10 @@ inline QString funcNameFigure() { return QStringLiteral("figure"); }
 inline QString funcNameMeta() { return QStringLiteral("meta"); }
 inline QString funcResHelp() { return QStringLiteral("help_topic"); }
 
+inline QString funcKindTable() { return QStringLiteral("table"); }
+inline QString funcKindPlot() { return QStringLiteral("plot"); }
+inline QString funcKindScript() { return QStringLiteral("script"); }
+
 QString helpTopic(Schema *schema, const QString &code, const QString &moduleName, const QString &defaultTopic);
 QString helpTopic(PyRunner *py, const QString &defaultTopic);
 

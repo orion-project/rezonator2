@@ -1,11 +1,12 @@
 #include "CustomPlotFuncWindow.h"
 
-#include "CustomPlotCodeWindow.h"
-#include "../app/MessageBus.h"
-#include "../core/CodeUtils.h"
+#include "app/MessageBusEvents.h"
+#include "core/CodeUtils.h"
+#include "funcs/CustomPlotCodeWindow.h"
 
 #include "helpers/OriDialogs.h"
 #include "helpers/OriWidgets.h"
+#include "tools/OriMessageBus.h"
 
 #include <QCloseEvent>
 #include <QJsonObject>
@@ -52,7 +53,10 @@ void CustomPlotFuncWindow::closeEvent(QCloseEvent* ce)
 
 bool CustomPlotFuncWindow::configureInternal()
 {
-    function()->setCode(CodeUtils::loadCodeTemplate("func_plot"));
+    // The code is already provided
+    // when the function is created from Custom library
+    if (function()->code().isEmpty())
+        function()->setCode(CodeUtils::loadCodeTemplate("func_plot"));
 
     return true;
 }
@@ -99,7 +103,7 @@ void CustomPlotFuncWindow::showCode()
         _codeWindow->setWindowTitle(windowTitle());
         connect(_codeWindow, &CodeEditorWindow::closing, this, [this]{ update(); });
     }
-    MessageBus::instance().send(MBE_MDI_CHILD_REQUESTED, {{ "wnd", QVariant::fromValue(_codeWindow.data()) }});
+    Ori::MessageBus::instance().send(MBE_MDI_CHILD_REQUESTED, {{ "wnd", QVariant::fromValue(_codeWindow.data()) }});
 }
 
 static Z::Unit getDefaultUnit(Z::Dim dim)
