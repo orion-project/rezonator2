@@ -51,11 +51,13 @@ protected:
     Ori::Widgets::CodeEditor* _editor;
     QString _customTitle;
     QString _defaultTitle;
+    QAction *_actionAutoRecalc;
 
     void logError(const QStringList &log, int errorLine);
     void logInfo(const QString &msg);
     
     virtual void runCode();
+    virtual void toggleAutoRecalc() {}
 
     void updateWindowTitle();
     

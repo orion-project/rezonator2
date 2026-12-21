@@ -32,6 +32,9 @@ public:
     QString storableType() const override { return CustomCodeWindowStorable::windowType(); }
     bool storableRead(const QJsonObject& root, Z::Report*) override;
     bool storableWrite(QJsonObject& root, Z::Report*) override;
+    
+    // Implementation of SchemaListener
+    void recalcRequired(Schema*) override;
 
 protected:
     void closeEvent(QCloseEvent* ce) override;

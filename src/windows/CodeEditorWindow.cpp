@@ -42,19 +42,24 @@ void CodeEditorWindow::createActions()
     _actnRun = A_(tr("Run"), this, &CodeEditorWindow::run, ":/toolbar/start", Qt::Key_F9);
     _actnClearLog = A_(tr("Clear Log"), this, &CodeEditorWindow::clearLog, ":/toolbar/clear_log");
     _actnSaveCustom = A_(tr("Save to Custom Library..."), this, &CodeEditorWindow::saveToLibrary, ":/toolbar/book_arrow_down");
+
+    _actionAutoRecalc = A_(tr("Auto Recalculate"), this, &CodeEditorWindow::toggleAutoRecalc, ":/toolbar/update");
+    _actionAutoRecalc->setCheckable(true);
+    _actionAutoRecalc->setVisible(false);
     
     #undef A_
 }
 
 void CodeEditorWindow::createMenuBar()
 {
-    _windowMenu = Ori::Gui::menu(tr("Script"), this, { _actnRun, nullptr, _actnClearLog, nullptr, _actnSaveCustom });
+    _windowMenu = Ori::Gui::menu(tr("Script"), this, { 
+        _actnRun, _actionAutoRecalc, nullptr, _actnClearLog, nullptr, _actnSaveCustom });
 }
 
 void CodeEditorWindow::createToolBar()
 {
     populateToolbar({
-        Ori::Gui::textToolButton(_actnRun), nullptr, _actnClearLog, nullptr, _actnSaveCustom
+        Ori::Gui::textToolButton(_actnRun), _actionAutoRecalc, nullptr, _actnClearLog, nullptr, _actnSaveCustom
     });
 }
 

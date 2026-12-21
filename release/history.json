@@ -5,6 +5,9 @@
       "date": "",
       "changes": [
         {
+          "text": "Can optionally auto-recalculate custom scripts (https://github.com/orion-project/rezonator2/issues/110)"
+        },
+        {
           "text": "Fix: custom library does not apply function (https://github.com/orion-project/rezonator2/issues/109)"
         }
       ]

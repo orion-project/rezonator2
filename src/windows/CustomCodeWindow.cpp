@@ -7,6 +7,7 @@
 #include "helpers/OriDialogs.h"
 #include "widgets/OriCodeEditor.h"
 
+#include <QAction>
 #include <QJsonObject>
 
 #define FUNC_CALC QStringLiteral("calculate")
@@ -35,6 +36,8 @@ CustomCodeWindow* CustomCodeWindow::create(Schema* owner, const QString& code, c
     else if (!codeTemplate.isEmpty())
         w->_editor->setCode(CodeUtils::loadCodeTemplate(codeTemplate));
         
+    w->_actionAutoRecalc->setVisible(true);
+        
     return w;
 }
 
@@ -56,6 +59,7 @@ bool CustomCodeWindow::storableRead(const QJsonObject& root, Z::Report*)
 {
     _editor->setPlainText(root["code"].toString());
     _customTitle = root["title"].toString();
+    _actionAutoRecalc->setChecked(root["autoRecalc"].toBool());
     
     updateWindowTitle();
     
@@ -66,6 +70,7 @@ bool CustomCodeWindow::storableWrite(QJsonObject& root, Z::Report*)
 {
     root["code"] = _editor->toPlainText();
     root["title"] = _customTitle;
+    root["autoRecalc"] = _actionAutoRecalc->isChecked();
     return true;
 }
 
@@ -102,4 +107,10 @@ QString CustomCodeWindow::helpTopic() const
     if (_helpTopic)
         return *_helpTopic;
     return CustomFuncUtils::helpTopic(const_cast<CustomCodeWindow*>(this)->schema(), _editor->toPlainText(), _moduleName, HELP_TOPIC);
+}
+
+void CustomCodeWindow::recalcRequired(Schema*)
+{
+    if (_actionAutoRecalc->isChecked())
+        runCode();
 }
