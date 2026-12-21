@@ -29,6 +29,15 @@ void dtor(Self *self)
     Py_TYPE(self)->tp_free((PyObject*)self);
 }
 
+PyObject* elem_type(Self *self, PyObject *Py_UNUSED(args))
+{
+    QString type = self->elem->type();
+    if (type.startsWith(QStringLiteral("Elem")))
+        type = type.mid(4);
+    auto typeBytes = type.toUtf8();
+    return PyUnicode_FromString(typeBytes.constData());
+}
+
 PyObject* label(Self *self, PyObject *Py_UNUSED(args))
 {
     auto label = self->elem->label().toUtf8();
@@ -221,6 +230,7 @@ PyTypeObject* type()
     static PyGetSetDef getset[] = {
         GETTER(label, "Element's label"),
         GETTER(index, "Element's index in schema (1-based) or none if not found"),
+        GETTER(elem_type, "Element's type, e.g. 'CurveMirror' or 'BrewsterCrystal'"),
         GETTER(length, "Length parameter (in m) or none if element is not a range"),
         GETTER(axial_length, "Axial length (in m) or none if element is not a range"),
         GETTER(optical_path, "Optical path (in m) or none if element is not a range"),

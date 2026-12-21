@@ -4,6 +4,8 @@
 Gaussian aperture with thin lens
 ================================
 
+Python: ``elem_type='GaussApertureLens'``
+
 The element is implemented according to Siegman book "Lasers", chapter 20.3 "Gaussian apertures and complex ABCD matrices".
 
 This a combination of a :doc:`ElemThinLens` or a :doc:`ElemCurveMirror` with :doc:`ElemGaussAperture`.

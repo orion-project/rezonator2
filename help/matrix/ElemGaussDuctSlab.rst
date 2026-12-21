@@ -3,6 +3,8 @@
 Gaussian duct (stab)
 ====================
 
+Python: ``elem_type='GaussDuctSlab'``
+
 The element is implemented according to Siegman book "Lasers" (1986, ISBN 0-935702-11-5), chapter 20.3 "Gaussian apertures and complex ABCD matrices".
 
 A gaussian duct is a transversely inhomogeneous medium in which the refractive index and the absorption coefficient may both vary transversely.

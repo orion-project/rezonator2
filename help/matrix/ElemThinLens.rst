@@ -5,6 +5,8 @@
 Thin Lens
 =========
 
+Python: ``elem_type='ThinLens'``
+
 The thin lens has no parameter of thickness, index of refraction of glass not taken into account, and beam propagation inside of lens body not computed.
 
 A lens can be collecting or diverging (positive or negative) depending on the sign of focal range.

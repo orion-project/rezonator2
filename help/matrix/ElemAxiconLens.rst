@@ -4,6 +4,8 @@
 Axicon Lens
 ===========
 
+Python: ``elem_type='AxiconLens'``
+
 Axicon lens is a specialized type of lens that has a conical surface; it can be converging or diverging depending on the sign of its angle `θ`.
 
 The axicon lens has the same matrices for both planes when the beam falls at the normal angle. When incident beam inclined at angle `α`, then matrices for T and S planes differ.

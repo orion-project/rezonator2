@@ -18,6 +18,9 @@ Properties
 ``index`` (int, read-only)
   Element's 1-based index in schema (or None if not found). Unlike regular Python lists, elements in schema are indexed starting from 1 to be consistent with how they are numbered in the :doc:`schema_elems`.
 
+``elem_type`` (str, read-only)
+  Element's type string, e.g. 'CurveMirror' or 'BrewsterCrystal'. Look for a particular element type on its respective :ref:`manual page <elem_matrs>`.
+
 ``length`` (float, read-only)
     Length parameter in meters (None if element has no length).
 

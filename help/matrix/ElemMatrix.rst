@@ -1,7 +1,9 @@
-Matrix Element
-==============
+Matrix Element (T&S)
+====================
 
-The matrix element is an element whose matrices are set by the user directly.
+Python: ``elem_type='Matrix'``
+
+The matrix element is an element whose matrix components are set by the user directly, separately for tangential and sagittal planes.
 
     .. image:: ../../img/elem/ElemMatrix.svg
 
