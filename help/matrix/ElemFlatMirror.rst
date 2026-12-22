@@ -4,6 +4,8 @@
 Flat Mirror
 ===========
 
+Python: ``elem_type='FlatMirror'``
+
 The flat mirror has a unity matrix and does not affect the propagating beam. It still is an essential  element for :doc:`round-trip matrix calculation <../round_trip_matrix>` when placed at the end of the resonator.
 
     .. image:: ElemFlatMirror.png

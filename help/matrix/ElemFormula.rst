@@ -4,6 +4,8 @@
 Formula Element
 ===============
 
+Python: ``elem_type='Formula'``
+
 The formula element allows for the design of arbitrary optical elements where ray matrices are calculated by a user-given :ref:`Python <py_api>` code.
 
 When a formula element is added to the schema, use the :doc:`../elem_opers_formula` command for changing the element’s code. The code must provide a function ``calc_matrix`` returning a dictionary of element matrices. The dictionary should contain the Mt and Ms items for tangential and sagittal matrices, respectively. |rezonator| calls this function when it wants to recompute the element’s ray matrices and passes a reference of the target element. The code can query the element’s parameters and use them in calculations. Parameters should be created as :ref:`custom parameters <custom_params>`.

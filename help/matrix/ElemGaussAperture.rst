@@ -4,6 +4,8 @@
 Gaussian aperture
 =================
 
+Python: ``elem_type='GaussAperture'``
+
 The element is implemented according to Siegman book "Lasers", chapter 20.3 "Gaussian apertures and complex ABCD matrices".
 
 This is a thin optical element consisting of a "soft-aperture" which has a quadratic transversely varying wave-amplitude transmission.

@@ -4,6 +4,8 @@
 Axicon Mirror
 =============
 
+Python: ``elem_type='AxiconMirror'``
+
 Axicon mirror is a specialized type of mirror that has a conical surface; it can be converging or diverging depending on the sign of its angle `θ`.
 
 The axicon mirror has the same matrices for both planes when the beam falls at the normal angle. When incident beam inclined at angle `α`, then matrices for T and S planes differ.

@@ -28,6 +28,7 @@ Interface elements have no index of refraction. Instead, they take indexes of ad
    matrix/ElemBrewsterInterface
    matrix/ElemBrewsterPlate
    matrix/ElemMatrix
+   matrix/ElemMatrix1
    matrix/ElemEmptyRange
    matrix/ElemFlatMirror
    matrix/ElemGaussAperture

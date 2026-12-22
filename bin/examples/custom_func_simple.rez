@@ -171,7 +171,8 @@
     "trip_type": "SW",
     "windows": [
         {
-            "code": "'''reZonator demos'''\n\nimport rezonator as Z\nimport schema\n\ndef calculate():\n  Z.print('**** Executable dir')\n  Z.print(Z.exe_dir())\n  \n  Z.print('\\n**** Global constants')\n  Z.print(f'PI = {Z.PI}, C = {Z.C}m/s')\n\n  Z.print('\\n**** Schema parameteres')\n  wl = schema.wavelength()\n  p1 = schema.param(\"P1\")\n  Z.print(f'Wavelen = {wl*1e9}nm, P1 = {p1}')\n  \n  Z.print('\\n**** Schema element')\n  e = show_elem(schema.elem('Cr')) # can get element by label\n  e = show_elem(schema.elem(2)) # can get element by number\n\ndef show_elem(e):\n  Z.print('Element ', e.label, ':', spaced=False)\n  Z.print('  length:', e.length, 'm')\n  Z.print('  optical:', e.optical_path, 'm')\n  Z.print('  axial:', e.axial_length, 'm')\n  Z.print('  ior:', e.ior)\n",
+            "autoRecalc": false,
+            "code": "'''reZonator demos'''\n\nimport rezonator as Z\nimport schema\n\ndef calculate():\n  Z.print('**** Executable dir')\n  Z.print(Z.exe_dir())\n  \n  Z.print('\\n**** Global constants')\n  Z.print(f'PI = {Z.PI}, C = {Z.C}m/s')\n\n  Z.print('\\n**** Schema parameteres')\n  wl = schema.wavelength()\n  p1 = schema.param(\"P1\")\n  Z.print(f'Wavelen = {wl*1e9}nm, P1 = {p1}')\n  \n  Z.print('\\n**** Schema element')\n  e = show_elem(schema.elem('Cr')) # can get element by label\n  e = show_elem(schema.elem(2)) # can get element by number\n\ndef show_elem(e):\n  Z.print('Element ', e.label, ':', spaced=False)\n  Z.print('  type:', e.elem_type)\n  Z.print('  length:', e.length, 'm')\n  Z.print('  optical:', e.optical_path, 'm')\n  Z.print('  axial:', e.axial_length, 'm')\n  Z.print('  ior:', e.ior)\n",
             "title": "reZonator demos",
             "type": "CustomCode"
         },

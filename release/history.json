@@ -5,10 +5,16 @@
       "date": "",
       "changes": [
         {
+          "text": "New property in Python API: Element.elem_type (https://github.com/orion-project/rezonator2/issues/108)"
+        },
+        {
           "text": "Can optionally auto-recalculate custom scripts (https://github.com/orion-project/rezonator2/issues/110)"
         },
         {
           "text": "Fix: custom library does not apply function (https://github.com/orion-project/rezonator2/issues/109)"
+        },
+        {
+          "text": "Fix: missed manual page for Matrix Element (T=S)"
         }
       ]
     },

@@ -5,6 +5,8 @@
 Spherical Mirror
 ================
 
+Python: ``elem_type='CurveMirror'``
+
 The spherical mirror has the same radii of curvature `R` for both tangential and sagittal planes. Matrices for both planes are equal too when the beam falls on the mirror at the normal angle. When the incident beam is inclined at angle `α`, then the matrices for the T and S planes differ.
 
 A spherical mirror can be concave or convex depending on the sign of the radius of curvature. The sign of ROC is not related to the beam :ref:`propagation direction <propagation_dir>` but only governs how the mirror transforms the beam’s wavefront.
