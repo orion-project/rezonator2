@@ -44,8 +44,6 @@ PyRunner::PyRunner()
     QString binDir = qApp->applicationDirPath();
 #ifdef Q_OS_MAC
     QDir homeDir(binDir + "/../Resources");
-    if (!QDir(binDir + "/../Resources/lib/python3.12").exists())
-        homeDir = QDir(binDir + "/../../../../vcpkg_installed/x64-osx");
 #endif
 #ifdef Q_OS_LINUX
     // Unpacked modules should be in `{binDir}/lib/python3.12`

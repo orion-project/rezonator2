@@ -7,12 +7,13 @@
 /bin/rezonator.qhc
 /bin/assistant*
 /bin/python*
+/bin-*
 /build*
 /help/_build
 /help/node_modules
 /help/package-lock.json
 /img/svgcleaner
-/libs/lua-*
+/libs/lua*
 /libs/*.tar.gz
 /libs/build-*
 /libs/python*

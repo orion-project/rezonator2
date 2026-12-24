@@ -5,21 +5,21 @@ import platform
 from helpers import *
 from prepare_python import prepare_python_lib
 
+if IS_MACOS:
+  print_err('Use make_package_mac.py')
+  exit(1)
+
 navigate_to_project_dir()
 
 version_str = get_file_text(os.path.join('release', 'version.txt'))
 printc('Create redistributable package version {}'.format(version_str), Colors.BOLD)
 
-
 # when run with -v, *deployqt returns 1 and prints long help message,
 # so don't print stdout and don't check return code
 if IS_WINDOWS:
   check_qt_path(cmd = 'windeployqt -v', print_stdout = False, check_return_code = False)
-if IS_MACOS:
-  check_qt_path(cmd = 'macdeployqt -v', print_stdout = False, check_return_code = False)
 if IS_LINUX:
   check_qt_path()
-
 
 create_dir_if_none(OUT_DIR)
 os.chdir(OUT_DIR)
@@ -122,109 +122,12 @@ def make_package_for_linux():
   remove_files([package_name])
   os.rename(default_appimage_names[0], package_name)
 
-
-########################################################################
-#                              macOS
-
-def make_package_for_macos():
-  print_header('Copy application bundle...')
-  remove_dir('image')
-  image_exe = 'image/' + PROJECT_EXE
-  
-  # Assitant, QCH and QHC help files are already in the bundle dir
-  # This is done during help compilation (see help/make.sh)
-  shutil.copytree('../../bin/' + PROJECT_EXE, image_exe)
-
-  print_header('Run macdeployqt...')
-  execute('macdeployqt ' + image_exe + ' -appstore-compliant')
-
-  print_header('Copy project files...')
-  shutil.copytree('../../bin/examples', image_exe + '/Contents/MacOS/examples')
-  
-  prepare_python_lib('./image')
-
-  print_header('Processing Assistant...')
-  shutil.copytree(find_qt_dir() + '/Assistant.app', 'Assistant.app')
-  execute('macdeployqt Assistant.app -appstore-compliant')
-  print_header('Patching Assistant...')
-  # `macdeployqt` (at least in Qt 5.10) doesn't add this RPATH to assistant exe, 
-  # and as a result when packed to rezonator.app bundle it can't find libraries
-  execute('install_name_tool -add_rpath @loader_path/../Frameworks Assistant.app/Contents/MacOS/Assistant')
-  execute('install_name_tool -delete_rpath @loader_path/../../../../lib Assistant.app/Contents/MacOS/Assistant')
-  print_header('Copy Assistant files to bundle...')
-  copy_file('Assistant.app/Contents/MacOS/Assistant', image_exe + '/Contents/MacOS', target_fn='assistant')
-  copy_dir('Assistant.app/Contents/Frameworks/QtHelp.framework', image_exe + '/Contents/Frameworks/QtHelp.framework')
-  copy_dir('Assistant.app/Contents/Frameworks/QtSql.framework', image_exe + '/Contents/Frameworks/QtSql.framework')
-  make_dir(image_exe + '/Contents/PlugIns/sqldrivers')
-  copy_file('Assistant.app/Contents/PlugIns/sqldrivers/libqsqlite.dylib', image_exe + '/Contents/PlugIns/sqldrivers')
-
-  print_header('Clean some excessive files...')
-  remove_files_in_dir(image_exe + '/Contents/PlugIns/sqldrivers', [
-    'libqsqlmysql.dylib', 'libqsqlpsql.dylib'])
-  remove_files_in_dir(image_exe + '/Contents/PlugIns/imageformats', [
-    'libqico.dylib', 'libqtga.dylib', 'libqtiff.dylib', 'libqwbmp.dylib', 'libqwebp.dylib'])
-
-  # Required on Apple Silicon (arm64) otherwise macOS kills the process on launch, harmless on Intel (x86_64)
-  print_header('Ad-hoc sign application bundle...')
-  for root, dirs, files in os.walk(image_exe + '/Contents/Resources/lib/python3.12'):
-    for filename in files:
-      if filename.endswith(('.so', '.dylib')):
-        filepath = os.path.join(root, filename)
-        print(f'Signing {filepath}')
-        execute(f'codesign --force --sign - {filepath}')
-        execute(f'codesign --verify --strict {filepath}')
-  print(f'Signing {image_exe}')
-  execute(f'codesign --force --deep --sign - {image_exe}')
-  execute(f'codesign --verify --deep --strict {image_exe}')
-
-  arch = platform.machine()
-
-  print_header('Pack application bundle to dmg...')
-  os.chdir('..')
-  installer_img = 'installer.dmg'
-  installer_volume = f'/Volumes/{PROJECT_NAME}'
-  if not os.path.isfile(installer_img):
-    if os.environ.get('CI'):
-      # TODO: Use a reproducible tool (create-dmg or appdmg) in CI to generate the background and /Applications symlink
-      print('CI detected: creating compressed DMG directly...')
-      execute(f'hdiutil create -volname {PROJECT_NAME} -srcfolder {REDIST_DIR}/image -ov -format UDZO {package_name}-{arch}.dmg')
-      return
-
-    print('Installer image does not exist, creating...')
-    # Can't use package_name as volname because then it needs to be recreated and adjusted every release
-    execute(f'hdiutil create {installer_img} -size 400m -format UDRW -ov -volname {PROJECT_NAME} -fs HFS+ -srcfolder {REDIST_DIR}/image')
-    execute(f'hdiutil attach {installer_img}')
-    execute('sleep 1')
-    execute(f'open {installer_volume}/')
-    execute(f'ln -s /Applications {installer_volume}/Applications')
-    copy_file(f'../img/install_macos.png', installer_volume, '.bg.png')
-    printc('\nInstaller created', Colors.OKGREEN)
-    print('It should be already mounted and opened now, configure its visual appearance, then unmount and rerun this command')
-    print('Note: use Cmd+J to show a folder setup window')
-    print('Note: use Cmd+Shift+. to show hidden files and select a background image')
-    print('')
-    exit(0)
-  else:
-    print('Installer image found, updating content...')
-  
-  execute(f'hdiutil attach {installer_img}')
-  execute('sleep 1')
-  remove_dir(f'{installer_volume}/{PROJECT_EXE}')
-  shutil.copytree(f'{REDIST_DIR}/{image_exe}', f'{installer_volume}/{PROJECT_EXE}')
-  execute(f'hdiutil detach {installer_volume}/')
-  execute('sleep 1')
-
-  print('Compressing...')
-  execute(f'hdiutil convert {installer_img} -ov -format UDZO -o {package_name}-{arch}.dmg')
-
 ########################################################################
 
 if IS_WINDOWS:
   make_package_for_windows()
 elif IS_LINUX:
   make_package_for_linux()
-elif IS_MACOS:
-  make_package_for_macos()
 
 print('\nPackage created: {}'.format(package_name))
 printc('Done\n', Colors.OKGREEN)

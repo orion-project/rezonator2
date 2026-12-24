@@ -12,7 +12,7 @@ if [ ${IS_LINUX} ]; then echo "Platform is Linux" ; fi
 if [ ${IS_MACOS} ]; then echo "Platform is MacOS" ; fi
 
 
-print_header "Check if Qt is in PATH..."
+print_header "Check Qt path..."
 QMAKE_VER="$(qmake -v)"
 if [[ -z ${QMAKE_VER} ]]; then
   echo
@@ -91,6 +91,18 @@ prepare_assistant() {
 
   echo "Modify Assistant's RPATH to make it runnable on dev system outside of Qt Creator..."
   if [ ${IS_MACOS} ]; then
+    #
+    # TODO: there could be several RPATH items, but we need only one:
+    # RPATH=/Users/user/Projects/rezonator/bin/rezonator.app/Contents/Resources/lib
+    # /Users/user/Qt/6.9.3/macos/lib
+    # /User/user/Projects/rezonator/libs/python-3.12/Python.Framework/Versions/3.12/lib
+    #
+    # TODO: we use Qt5 for building help (see comment above in "Check Qt path" section)
+    # It is not correct to add Qt6's RPATH to Qt5's assistant
+    #
+    print_warn "Skipped until TODOs fixed"
+    return
+
     # There are two LC_RPATH sections in rezonator exe and only one has absolute path
     # example of line: "         path /Users/user/Qt/5.10.0/clang_64/lib (offset 12)"
     # the first `sed` removes the "path" word, the second one removes "(offset 12)" part
@@ -119,6 +131,12 @@ prepare_assistant() {
 
 run_assistant() {
   print_header "Running Assistant..."
+
+  if [ ${IS_MACOS} ]; then
+    print_warn "Skipped until TODOs fixed"
+    return
+  fi
+
   ${ASSISTANT_TARGET} -collectionFile ${BIN_DIR}/rezonator.qhc -style fusion
 }
 

@@ -1,3 +1,3 @@
 #! /bin/bash
 
-iconutil -c icns -o main_2.icns rezonator.iconset
+iconutil -c icns -o rezonator.icns rezonator.iconset

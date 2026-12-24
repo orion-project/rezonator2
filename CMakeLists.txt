@@ -1,11 +1,20 @@
 cmake_minimum_required(VERSION 3.16)
 
+if(APPLE)
+    set(QT_CREATOR_SKIP_VCPKG_SETUP ON)
+endif()
+
 # Remove per-configuration suffix from output directory added by VSCode
 # https://stackoverflow.com/questions/47175912/using-cmake-how-to-stop-the-debug-and-release-subdirectories
 # https://cmake.org/cmake/help/v3.4/prop_tgt/RUNTIME_OUTPUT_DIRECTORY.html#prop_tgt:RUNTIME_OUTPUT_DIRECTORY
-set(CMAKE_RUNTIME_OUTPUT_DIRECTORY $<1:${CMAKE_CURRENT_SOURCE_DIR}/bin>)
+if(Z_BIN_DIR_SUFFIX)
+    set(CMAKE_RUNTIME_OUTPUT_DIRECTORY $<1:${CMAKE_CURRENT_SOURCE_DIR}/bin-${Z_BIN_DIR_SUFFIX}>)
+else()
+    set(CMAKE_RUNTIME_OUTPUT_DIRECTORY $<1:${CMAKE_CURRENT_SOURCE_DIR}/bin>)
+endif()
 
 file(READ "release/version.txt" APP_VER_FULL)
+string(STRIP ${APP_VER_FULL} APP_VER_FULL)
 
 project(rezonator VERSION ${APP_VER_FULL} LANGUAGES CXX C)
 
@@ -50,6 +59,14 @@ find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Help Network PrintSupport Svg 
 find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Help Network PrintSupport Svg Widgets)
 
 # Add Python
+if(APPLE)
+    # see prerpare_mac.sh
+    file(READ "libs/python.version" PY_VER)
+    string(STRIP ${PY_VER} PY_VER)
+    set(Python3_ROOT_DIR ${CMAKE_CURRENT_SOURCE_DIR}/libs/python-${PY_VER}/Python.Framework/Versions/${PY_VER})
+    set(Python3_INCLUDE_DIR ${Python3_ROOT_DIR}/include/python${PY_VER})
+    set(Python3_LIBRARY ${Python3_ROOT_DIR}/lib/libpython${PY_VER}.dylib)
+endif()
 set(Python3_FIND_REGISTRY NEVER)
 find_package(Python3 COMPONENTS Development REQUIRED)
 message(STATUS "Python3_FOUND: ${Python3_FOUND}")
@@ -277,6 +294,12 @@ set(LIB_RESOURCES
     libs/custom-plot-lab/qcpl_images.qrc
 )
 
+if(APPLE)
+    set(APP_ICON img/icon/rezonator.icns)
+    set_source_files_properties(${APP_ICON} PROPERTIES MACOSX_PACKAGE_LOCATION "Resources")
+    list(APPEND PROJECT_SOURCES ${APP_ICON})
+endif()
+
 if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
     qt_add_executable(${PROJECT_NAME}
         MANUAL_FINALIZATION
@@ -292,7 +315,8 @@ endif()
 
 # Add Lua library
 if(APPLE)
-    file(READ "libs/lua_version.txt" LUA_VER)
+    file(READ "libs/lua.version" LUA_VER)
+    string(STRIP ${LUA_VER} LUA_VER)
     add_subdirectory(libs/lua-${LUA_VER})
 else()
     find_package(Lua REQUIRED)
@@ -317,6 +341,7 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
 # endif()
 
 set_target_properties(${PROJECT_NAME} PROPERTIES
+    MACOSX_BUNDLE_ICON_FILE rezonator.icns
     MACOSX_BUNDLE_GUI_IDENTIFIER org.orion-project.rezonator
     MACOSX_BUNDLE_BUNDLE_VERSION ${APP_VER_FULL}
     MACOSX_BUNDLE_SHORT_VERSION_STRING ${APP_VERSION_MAJOR}.${APP_VERSION_MINOR}

@@ -3,8 +3,12 @@ import platform
 
 from helpers import *
 
+# TODO: is IS_MACOS read libs/python.version
+PY_VER = '3.12'
+
 # Python modules to exclude from standard library (not needed for math calculations)
-PYTHON_EXCLUDE_PATTERNS = (
+PY_EXCLUDE_PATTERNS = (
+  'config-*-darwin',
   '__pycache__',     # Bytecode cache
   '*.pyc',           # Compiled Python files
   '__phello__',      # Test module
@@ -116,21 +120,20 @@ PYTHON_EXCLUDE_PATTERNS = (
 )
 
 def prepare_python_lib(bin_dir):
-    print_header('Copy Python files...')
+    print_step('Copy Python files...')
     if IS_WINDOWS:
         lib_dir = 'python\\Lib'
         src_dir = 'vcpkg_installed/x64-windows/tools/python3/Lib'
     elif IS_LINUX:
-        lib_dir = 'lib/python3.12'
-        src_dir = 'vcpkg_installed/x64-linux/lib/python3.12'
+        lib_dir = f'lib/python{PY_VER}'
+        src_dir = f'vcpkg_installed/x64-linux/lib/python{PY_VER}'
     elif IS_MACOS:
         arch = 'arm64' if platform.machine() == 'arm64' else 'x64'
-        #lib_dir = 'rezonator.app/Contents/MacOS/lib/python3.12'
-        # The codesign tool fails if the python3.12 dir in MacOS because of dot in its name.
-        # We can't remove the dot because Python looks for exactly that name inside PYTHONHOME
-        # but we can move it into Resources (codesign ignores this dir) and adjust PYTHONHOME.
-        lib_dir = 'rezonator.app/Contents/Resources/lib/python3.12'
-        src_dir = f'vcpkg_installed/{arch}-osx/lib/python3.12'
+        # We don't put Python into the Contents/Frameworks dir
+        # because the whole framework contains a lot of stuff we don't need
+        # so we extract only a part of the framework and use it as resource
+        lib_dir = f'rezonator.app/Contents/Resources/lib/python{PY_VER}'
+        src_dir = f'libs/python-{PY_VER}/Python.Framework/Versions/{PY_VER}/lib/python{PY_VER}'
     else:
         raise NotImplementedError('OS is not supported')
     bin_dir = os.path.abspath(bin_dir)
@@ -141,10 +144,10 @@ def prepare_python_lib(bin_dir):
         return
     print(f'Source dir: {src_dir}')
     print(f'Target dir: {lib_dir}')
-    shutil.copytree(src_dir, lib_dir, ignore=shutil.ignore_patterns(*PYTHON_EXCLUDE_PATTERNS))
+    shutil.copytree(src_dir, lib_dir, ignore=shutil.ignore_patterns(*PY_EXCLUDE_PATTERNS))
     if IS_WINDOWS:
         print('Pack Python files...')
-        shutil.make_archive(bin_dir + '\\python312', 'zip', lib_dir)
+        shutil.make_archive(bin_dir + f'\\python{PY_VER}', 'zip', lib_dir)
         shutil.rmtree(bin_dir + '\\python')
 
 if __name__ == '__main__':

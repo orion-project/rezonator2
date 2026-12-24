@@ -1,7 +1,7 @@
 from __future__ import print_function
 
 import sys
-print('Python ' + sys.version + '\n')
+#print('Python ' + sys.version + '\n')
 
 import os
 import subprocess
@@ -37,7 +37,8 @@ REDIST_DIR = 'redist'
 
 
 class Colors:
-  HEADER = '\033[95m'
+  HEADER = '\033[1;95m'
+  STEP = '\033[35m'
   OKBLUE = '\033[94m'
   OKGREEN = '\033[92m'
   WARNING = '\033[93m'
@@ -67,6 +68,21 @@ def print_header(txt):
     printc(txt, Colors.HEADER)
 
 
+def print_err(txt):
+  if IS_WINDOWS:
+    print('[ERROR] ' + txt)
+  else:
+    printc(txt, Colors.FAIL)
+
+
+def print_step(txt):
+  print('')
+  if IS_WINDOWS:
+    print('******* ' + txt)
+  else:
+    printc(txt, Colors.STEP)
+
+
 def execute(cmd, print_stdout = True, return_stdout = False, check_return_code = True):
   # It works in Python 3.5 but Python 2.7 can't find command with parameters
   # given as a string (e.g.: 'qmake -v'), it should be splitted to array (['qmake', '-v'])
@@ -84,6 +100,10 @@ def execute(cmd, print_stdout = True, return_stdout = False, check_return_code =
     raise subprocess.CalledProcessError(return_code, cmd)
   if return_stdout:
     return stdout
+
+
+def execute_get(cmd):
+  return execute(cmd, print_stdout=False, return_stdout=True)
 
 
 def get_project_dir():
@@ -234,6 +254,15 @@ def get_exe_bits(file_name):
       return 64
     else:
       raise Exception('Invalid exe file {}: unknown magic number {}'.format(file_name, str(arch)))
+
+
+def get_macos_archs(file_path):
+  file_info = execute(f'file {file_path}', print_stdout=False, return_stdout=True)
+  file_info = ' '.join([line.strip() for line in file_info])
+  if ('Mach-O' in file_info) and ('executable' in file_info or 'binary' in file_info):
+    file_archs = execute(f'lipo -archs {file_path}', print_stdout=False, return_stdout=True)
+    return (' '.join([line.strip() for line in file_archs])).split(' ')
+  return []
 
 
 def find_qt_dir():
